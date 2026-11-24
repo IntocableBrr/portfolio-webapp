@@ -3,11 +3,11 @@ import { AppHeader, type SectionId } from '../../components';
 import { AboutSection, ContactSection, HeroSection, WorkSection } from './sections';
 import styles from './main-page.module.scss';
 
-const sectionOrder: SectionId[] = ['home', 'work', 'about', 'contact'];
+const sectionOrder: SectionId[] = ['hero', 'work', 'about', 'contact'];
 
 const MainPage = () => {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const [activeSection, setActiveSection] = useState<SectionId>('home');
+  const [activeSection, setActiveSection] = useState<SectionId>('hero');
 
   const updateActiveSection = useCallback(() => {
     const scroller = scrollerRef.current;

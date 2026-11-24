@@ -3,6 +3,9 @@ import type { ReactNode } from 'react';
 import Lenis from 'lenis';
 import './app-scroll-stack.css';
 
+const wheelIdleMs = 180;
+const edgeScrollDistance = 24;
+
 export interface AppScrollStackItemProps {
   itemClassName?: string;
   children: ReactNode;
@@ -26,6 +29,7 @@ export interface AppScrollStackProps {
   blurAmount?: number;
   useWindowScroll?: boolean;
   onStackComplete?: () => void;
+  onScrollPastEdge?: (edge: 'start' | 'end') => void;
 }
 
 const AppScrollStack: React.FC<AppScrollStackProps> = ({
@@ -41,7 +45,8 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
   rotationAmount = 0,
   blurAmount = 0,
   useWindowScroll = false,
-  onStackComplete
+  onStackComplete,
+  onScrollPastEdge
 }) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const stackCompletedRef = useRef(false);
@@ -50,6 +55,31 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
   const cardsRef = useRef<HTMLElement[]>([]);
   const lastTransformsRef = useRef(new Map<number, any>());
   const isUpdatingRef = useRef(false);
+  const onScrollPastEdgeRef = useRef(onScrollPastEdge);
+  const wheelHandoffUntil = useRef(-Infinity);
+  const hasEdgeHandoff = Boolean(onScrollPastEdge);
+
+  useLayoutEffect(() => {
+    onScrollPastEdgeRef.current = onScrollPastEdge;
+  }, [onScrollPastEdge]);
+
+  useLayoutEffect(() => {
+    if (!hasEdgeHandoff || useWindowScroll) return;
+
+    // Once the page moves beneath the pointer, momentum can target a different section.
+    const absorbWheelMomentum = (event: WheelEvent) => {
+      if (event.timeStamp >= wheelHandoffUntil.current || event.ctrlKey || !event.deltaY) return;
+      wheelHandoffUntil.current = event.timeStamp + wheelIdleMs;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    window.addEventListener('wheel', absorbWheelMomentum, { capture: true, passive: false });
+    return () => {
+      window.removeEventListener('wheel', absorbWheelMomentum, true);
+      wheelHandoffUntil.current = -Infinity;
+    };
+  }, [hasEdgeHandoff, useWindowScroll]);
 
   const calculateProgress = useCallback((scrollTop: number, start: number, end: number) => {
     if (scrollTop < start) return 0;
@@ -233,6 +263,10 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
       const scroller = scrollerRef.current;
       if (!scroller) return;
 
+      let edgeDistance = 0;
+      let lastEdgeInput = -Infinity;
+      let touchHandedOff = false;
+
       const lenis = new Lenis({
         wrapper: scroller,
         content: scroller.querySelector('.scroll-stack-inner') as HTMLElement,
@@ -245,7 +279,45 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
         wheelMultiplier: 1,
         lerp: 0.1,
         syncTouch: true,
-        syncTouchLerp: 0.075
+        syncTouchLerp: 0.075,
+        virtualScroll: ({ event, deltaX, deltaY }) => {
+          const handOff = onScrollPastEdgeRef.current;
+          if (!handOff) return true;
+
+          if (event.type === 'touchstart') {
+            touchHandedOff = false;
+            edgeDistance = 0;
+          }
+
+          const isTouch = 'touches' in event;
+          if (isTouch && touchHandedOff) {
+            event.preventDefault();
+            return false;
+          }
+          if (event.ctrlKey || Math.abs(deltaX) >= Math.abs(deltaY)) return true;
+          if (isTouch && (event.type !== 'touchmove' || event.touches.length !== 1)) return true;
+
+          const limit = scroller.scrollHeight - scroller.clientHeight;
+          const atEdge = deltaY < 0 ? scroller.scrollTop <= 1 : scroller.scrollTop >= limit - 1;
+          if (!atEdge || limit <= 1) {
+            edgeDistance = 0;
+            return true;
+          }
+
+          // Count only outward input received after the stack has reached its edge.
+          if (!isTouch && event.timeStamp - lastEdgeInput >= wheelIdleMs) edgeDistance = 0;
+          lastEdgeInput = event.timeStamp;
+          edgeDistance += Math.abs(deltaY);
+          if (edgeDistance < edgeScrollDistance) return true;
+
+          edgeDistance = 0;
+          if (isTouch) touchHandedOff = true;
+          else wheelHandoffUntil.current = event.timeStamp + wheelIdleMs;
+
+          event.preventDefault();
+          handOff(deltaY < 0 ? 'start' : 'end');
+          return false;
+        }
       });
 
       lenis.on('scroll', handleScroll);

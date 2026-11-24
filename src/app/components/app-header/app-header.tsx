@@ -3,7 +3,7 @@ import AppButton from '../app-button/app-button';
 import JacobRosaLogo from '../jacob-rosa-logo/jacob-rosa-logo';
 import styles from './app-header.module.scss';
 
-export type SectionId = 'home' | 'work' | 'about' | 'contact';
+export type SectionId = 'hero' | 'work' | 'about' | 'contact';
 
 export type AppHeaderProps = {
   activeSection: SectionId;
@@ -11,7 +11,7 @@ export type AppHeaderProps = {
 };
 
 const navigation: { id: SectionId; label: string }[] = [
-  { id: 'home', label: 'Home' },
+  { id: 'hero', label: 'Home' },
   { id: 'work', label: 'My work' },
   { id: 'about', label: 'About me' },
   { id: 'contact', label: 'Contact' },
@@ -21,11 +21,11 @@ const AppHeader: FC<AppHeaderProps> = ({ activeSection, onNavigate }) => (
   <header className={styles.header}>
     <a
       className={styles.logoLink}
-      href="#home"
-      aria-label="Jacob Rosa, Home"
+      href="#hero"
+      aria-label="Jacob Rosa, Hero"
       onClick={(event) => {
         event.preventDefault();
-        onNavigate('home');
+        onNavigate('hero');
       }}
     >
       <JacobRosaLogo />

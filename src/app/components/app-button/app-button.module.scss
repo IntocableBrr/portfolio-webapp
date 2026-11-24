@@ -44,17 +44,23 @@
   }
 
   &.primary {
-    min-width: 310px;
-    padding: 0.6rem 2rem;
+    --corner: 0.65em;
+    --button-border: #b83a3a;
+    --button-fill: #89272b;
+    --border-width: 2px;
+
+    min-width: 0;
+    padding: 0.6rem calc(var(--corner) + 0.5em);
     clip-path: var(--shape);
-    background: rgba(137, 39, 43, 0.88);
-    box-shadow: inset 0 0 0 2px #b83a3a;
+    background: transparent;
     color: #fff;
     font-size: 1.45rem;
     line-height: 1.4;
 
     &:hover {
-      background: #a53237;
+      --button-fill: #a53237;
+
+      background: transparent;
     }
 
     &:focus-visible {
@@ -68,9 +74,7 @@
     --button-fill: #211d1d;
     --border-width: 1px;
 
-    min-width: clamp(6.25rem, 16vw, 9rem);
-    min-height: clamp(2.125rem, 4.8vw, 2.75rem);
-    padding: 0.25rem 0.9rem;
+    padding: 0.6rem 1.5em;
     border-radius: 0;
     background: transparent;
     color: #fff;
@@ -98,6 +102,7 @@
     }
   }
 
+  &.primary,
   &.secondary,
   &.navigation[aria-current='page'] {
     &::before,
@@ -128,7 +133,6 @@
   }
 
   .button.primary {
-    min-width: min(290px, 86vw);
     font-size: 1.15rem;
   }
 }

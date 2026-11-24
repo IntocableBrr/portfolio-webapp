@@ -22,7 +22,7 @@ const technologies = [
 ];
 
 const HeroSection = ({ onNavigate }: HeroSectionProps) => (
-  <section id="home" data-section-id="home" className={styles.heroSection}>
+  <section id="hero" data-section-id="hero" className={styles.heroSection}>
     <div className={styles.gridBackground} aria-hidden="true">
       <AppShapeGrid />
     </div>

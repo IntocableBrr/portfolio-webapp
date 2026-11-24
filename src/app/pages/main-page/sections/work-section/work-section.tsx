@@ -34,7 +34,10 @@ const WorkSection = ({ onNavigate }: WorkSectionProps) => (
         </AppButton>
       </div>
     </div>
-    <AppScrollStack className={styles.workStack}>
+    <AppScrollStack
+      className={styles.workStack}
+      onScrollPastEdge={(edge) => onNavigate(edge === 'start' ? 'hero' : 'about')}
+    >
       <AppScrollStackItem>
         <Typography variant="h5">Card 1</Typography>
         <p>This is the first card in the stack</p>

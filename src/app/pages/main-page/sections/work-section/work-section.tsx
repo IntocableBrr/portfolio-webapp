@@ -1,12 +1,21 @@
 import DownloadIcon from '@mui/icons-material/Download';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import { IconButton, Typography } from '@mui/material';
-import { AppButton, AppScrollStack, AppScrollStackItem, type SectionId } from '../../../../components';
+import { AppButton, AppProjectCard, AppScrollStack, AppScrollStackItem, type SectionId } from '../../../../components';
 import styles from './work-section.module.scss';
 
 export type WorkSectionProps = {
   onNavigate: (section: SectionId) => void;
 };
+
+const projects = [
+  {
+    id: 'portfolio',
+    description: 'A full-stack portfolio application built with React, TypeScript, and AWS to showcase projects and handle real user interactions through a production-ready backend.',
+    imageSrc: '/images/projects/portfolio.png',
+    imageAlt: 'Portfolio project screenshot',
+  },
+];
 
 const WorkSection = ({ onNavigate }: WorkSectionProps) => (
   <section id="work" data-section-id="work" className={styles.workSection}>
@@ -35,34 +44,13 @@ const WorkSection = ({ onNavigate }: WorkSectionProps) => (
       </div>
     </div>
     <AppScrollStack
-      className={styles.workStack}
       onScrollPastEdge={(edge) => onNavigate(edge === 'start' ? 'hero' : 'about')}
     >
-      <AppScrollStackItem>
-        <div
-          className={styles.projectCardContainer}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '1rem',
-              fontSize: 'clamp(.8rem, 2vw, 1.5rem)',
-            }}
-          >
-            A full-stack portfolio application built with React, TypeScript, and AWS to showcase projects and handle real user interactions through a production-ready backend.
-          </div>
-          <div className={styles.projectImageContainer}>
-            <img
-              className={styles.projectImage}
-              src="/images/projects/portfolio.png"
-              alt="Portfolio project screenshot"
-              loading="eager"
-            />
-          </div>
-        </div>
-      </AppScrollStackItem>
+      {projects.map(({ id, ...project }) => (
+        <AppScrollStackItem key={id}>
+          <AppProjectCard {...project} />
+        </AppScrollStackItem>
+      ))}
     </AppScrollStack>
     <AppButton
       variant="primary"

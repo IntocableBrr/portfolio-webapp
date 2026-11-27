@@ -1,7 +1,8 @@
 .scroll-stack-scroller {
   position: relative;
-  width: 67%;
-  height: 24rem;
+  max-width: 1640px;
+  width: 84%;
+  height: 52vh;
   overflow-y: auto;
   overflow-x: visible;
   overscroll-behavior: contain;
@@ -10,15 +11,18 @@
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
   will-change: scroll-position;
-
   scrollbar-width: none;
   -ms-overflow-style: none;
+  padding: 0 8px 0;
+
+  @media (max-width: 700px) {
+    width: 100%;
+  }
 }
 
 .scroll-stack-inner {
-  padding: 18rem 2rem 12rem 2rem;
-  /* min-height: 100vh; */
-  
+  /* where the inner content of the scroll stack is placed. */
+  padding: 18vh 0 8vh;
 }
 
 .scroll-stack-card-wrapper {
@@ -30,24 +34,17 @@
   will-change: transform, filter;
   backface-visibility: hidden;
   transform-style: preserve-3d;
-  height: 16rem;
+  height: 40vh;
   width: 100%;
-  margin: 0 0 0 0;
-  padding: 3rem 32px 0 32px;
+  container-type: size;
+  margin: 0;
   border-radius: 40px;
   box-sizing: border-box;
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
   position: relative;
-  /* background: #170D0D; */
   background: linear-gradient(to right, #340D0D, #170D0D);
-  /* border: 1px solid #241b1b; */
-  border: 1px solid #b83A3A;
-
-  /* &:hover {
-    box-shadow: 0 0 30px rgba(184, 58, 58, 1);
-    border: none;
-  } */
+  box-shadow: 0 0 16px rgba(184, 58, 58, 1);
 }
 
 .scroll-stack-end {

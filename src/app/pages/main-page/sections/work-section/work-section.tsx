@@ -39,12 +39,29 @@ const WorkSection = ({ onNavigate }: WorkSectionProps) => (
       onScrollPastEdge={(edge) => onNavigate(edge === 'start' ? 'hero' : 'about')}
     >
       <AppScrollStackItem>
-        <Typography variant="h5">Card 1</Typography>
-        <p>This is the first card in the stack</p>
-      </AppScrollStackItem>
-      <AppScrollStackItem>
-        <Typography variant="h5">Card 2</Typography>
-        <p>This is the second card in the stack</p>
+        <div
+          className={styles.projectCardContainer}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '1rem',
+              fontSize: 'clamp(.8rem, 2vw, 1.5rem)',
+            }}
+          >
+            A full-stack portfolio application built with React, TypeScript, and AWS to showcase projects and handle real user interactions through a production-ready backend.
+          </div>
+          <div className={styles.projectImageContainer}>
+            <img
+              className={styles.projectImage}
+              src="/images/projects/portfolio.png"
+              alt="Portfolio project screenshot"
+              loading="eager"
+            />
+          </div>
+        </div>
       </AppScrollStackItem>
     </AppScrollStack>
     <AppButton

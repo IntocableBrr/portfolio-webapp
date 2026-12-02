@@ -11,10 +11,24 @@ export type WorkSectionProps = {
 const projects = [
   {
     id: 'portfolio',
+    title: 'My Portfolio Webapp',
     description: 'A full-stack portfolio application built with React, TypeScript, and AWS to showcase projects and handle real user interactions through a production-ready backend.',
+    technologies: ['React.ts', 'Node.js', 'AWS', 'MUI', 'PostgreSQL'],
     imageSrc: '/images/projects/portfolio.png',
     imageAlt: 'Portfolio project screenshot',
+    githubUrl: 'https://github.com/intocablebrr',
+    websiteUrl: 'https://jacobrosadev.com',
   },
+  {
+    id: 'portfolio',
+    title: 'My Portfolio Webapp',
+    description: 'A full-stack portfolio application built with React, TypeScript, and AWS to showcase projects and handle real user interactions through a production-ready backend.',
+    technologies: ['React.ts', 'Node.js', 'AWS', 'MUI', 'PostgreSQL'],
+    imageSrc: '/images/projects/portfolio.png',
+    imageAlt: 'Portfolio project screenshot',
+    githubUrl: 'https://github.com/intocablebrr',
+    websiteUrl: 'https://jacobrosadev.com',
+  }
 ];
 
 const WorkSection = ({ onNavigate }: WorkSectionProps) => (

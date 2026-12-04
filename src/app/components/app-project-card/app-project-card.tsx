@@ -24,7 +24,10 @@ const AppProjectCard = ({
   websiteUrl,
 }: AppProjectCardProps) => (
   <div className={styles.projectCardContainer}>
-    <div className={styles.projectInformation}>
+    <div className={styles.projectImageContainer}>
+      <img className={styles.projectImage} src={imageSrc} alt={imageAlt} loading="eager" />
+    </div>
+    <div className={styles.projectInformation} data-scroll-stack-overflow>
       <div className={styles.titleRow}>
         <Typography className={styles.projectTitle} component="h3">
           {title}
@@ -67,9 +70,6 @@ const AppProjectCard = ({
           </span>
         ))}
       </div>
-    </div>
-    <div className={styles.projectImageContainer}>
-      <img className={styles.projectImage} src={imageSrc} alt={imageAlt} loading="eager" />
     </div>
   </div>
 );

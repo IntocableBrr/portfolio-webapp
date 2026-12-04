@@ -1,10 +1,20 @@
 .scroll-stack-scroller {
+  --scroll-stack-card-height: 88cqh;
+  --scroll-stack-card-gap: 16cqh;
+  --scroll-stack-start-padding: 0cqh;
+  --scroll-stack-end-padding: 4cqh;
+  --scroll-stack-position: 2%;
+  --scroll-stack-spread: 7%;
+
   position: relative;
+  flex: 1 1 0;
+  min-height: 0;
   max-width: 1500px;
   width: 84%;
-  height: 52vh;
+  container-type: size;
   overflow-y: auto;
   overflow-x: visible;
+  overflow-anchor: none;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
@@ -13,17 +23,34 @@
   will-change: scroll-position;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: 0 8px 0;
+  padding: 0 16px;
+  /* max-height: 45cqh; */
+  max-height: 400px;
 
-  @media (max-width: 700px) {
+  @media (max-width: 800px) {
     width: 100%;
-    height: 100%;
+  }
+
+  @media (max-width: 600px) {
+    width: 100%;
+    max-height: 600px;
+  }
+
+  @media (max-width: 260px) {
+    max-height: 800px;
+  }
+
+  @media (max-width: 220px) {
+    max-height: 100%;
   }
 }
 
 .scroll-stack-inner {
-  /* where the inner content of the scroll stack is placed. */
-  padding: 18vh 0 8vh;
+  padding-block-start: var(--scroll-stack-start-padding);
+  /* Leave enough scroll travel for the last card to finish stacking. */
+  padding-block-end: calc(100cqh - var(--scroll-stack-card-height) + var(--scroll-stack-end-padding));
+  /* Card transforms can temporarily extend past the content when the stack shrinks. */
+  overflow-y: clip;
 }
 
 .scroll-stack-card-wrapper {
@@ -35,22 +62,25 @@
   will-change: transform, filter;
   backface-visibility: hidden;
   transform-style: preserve-3d;
-  height: 40vh;
+  height: var(--scroll-stack-card-height);
   width: 100%;
-  max-height: 500px;
   container-type: size;
   margin: 0;
-  border-radius: 40px;
+  border-radius: 1.5rem;
   box-sizing: border-box;
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
   position: relative;
   background: linear-gradient(to right, #340D0D, #170D0D);
   box-shadow: 0 0 16px rgba(184, 58, 58, 1);
+  /* 
+    Not a good idea to set a fixed max-height for the cards. 
+    better to do it by the scroller 
+  */
+}
 
-  @media (max-width: 700px) {
-    height: 50vh;
-  }
+.scroll-stack-card + .scroll-stack-card {
+  margin-block-start: var(--scroll-stack-card-gap);
 }
 
 .scroll-stack-end {

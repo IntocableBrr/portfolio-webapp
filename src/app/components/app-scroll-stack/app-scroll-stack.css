@@ -75,7 +75,7 @@
   box-shadow: 0 0 16px rgba(184, 58, 58, 1);
   /* 
     Not a good idea to set a fixed max-height for the cards. 
-    better to do it by the scroller 
+    Better to do it in the scroller. 
   */
 }
 

@@ -57,17 +57,15 @@ const WorkSection = ({ onNavigate }: WorkSectionProps) => (
         </AppButton>
       </div>
     </div>
-    {/* <div className={styles.appScrollStackContainer}> */}
-      <AppScrollStack
-        onScrollPastEdge={(edge) => onNavigate(edge === 'start' ? 'hero' : 'about')}
-      >
-        {projects.map(({ id, ...project }) => (
-          <AppScrollStackItem key={id}>
-            <AppProjectCard {...project} />
-          </AppScrollStackItem>
-        ))}
-      </AppScrollStack>
-    {/* </div> */}
+    <AppScrollStack
+      onScrollPastEdge={(edge) => onNavigate(edge === 'start' ? 'hero' : 'about')}
+    >
+      {projects.map(({ id, ...project }) => (
+        <AppScrollStackItem key={id}>
+          <AppProjectCard {...project} />
+        </AppScrollStackItem>
+      ))}
+    </AppScrollStack>
     <AppButton
       variant="primary"
       className={styles.contactButton}

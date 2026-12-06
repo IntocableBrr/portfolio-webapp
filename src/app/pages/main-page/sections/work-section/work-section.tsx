@@ -21,13 +21,13 @@ const projects = [
   },
   {
     id: 'portfolio',
-    title: 'My Portfolio Webapp',
-    description: 'A full-stack portfolio application built with React, TypeScript, and AWS to showcase projects and handle real user interactions through a production-ready backend.',
-    technologies: ['React.ts', 'Node.js', 'AWS', 'MUI', 'PostgreSQL'],
-    imageSrc: '/images/projects/portfolio.png',
-    imageAlt: 'Portfolio project screenshot',
+    title: 'TTB Label Verification',
+    description: 'An AI-powered application that streamlines alcohol beverage label verification. It extracts information from label images, compares it against submitted data and government warning requirements, and visually highlights discrepancies. Designed for ease of use, the application supports both individual and batch label verification.',
+    technologies: ['Python', 'FastAPI', 'OpenAI API', 'JavaScript', 'Render'],
+    imageSrc: '/images/projects/ttb-label-verification.png',
+    imageAlt: 'TTB Label Verification project screenshot',
     githubUrl: 'https://github.com/intocablebrr',
-    websiteUrl: 'https://jacobrosadev.com',
+    websiteUrl: 'https://ttb-label-verification-lwrd.onrender.com/',
   }
 ];
 
@@ -35,7 +35,7 @@ const WorkSection = ({ onNavigate }: WorkSectionProps) => (
   <section id="work" data-section-id="work" className={styles.workSection}>
     <div className={styles.workHeader}>
       <Typography className={styles.sectionHeading} component="h2" variant="h2">
-        My Work
+        My work
       </Typography>
       <div className={styles.headerActions}>
         <IconButton

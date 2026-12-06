@@ -20,6 +20,10 @@
   max-width: 1500px;
   margin: 1.5rem 0 1.5rem;
   text-align: left;
+
+  @media (width < 600px) {
+    margin: 1rem 0 1rem;
+  }
 }
 
 .workHeader .sectionHeading {
@@ -54,6 +58,10 @@
 .workSection .contactButton {
   flex: none;
   margin: 1.5rem 0 1.5rem;
+
+  @media (width < 600px) {
+    margin: 1rem 0 1rem;
+  }
 }
 
 // .appScrollStackContainer {

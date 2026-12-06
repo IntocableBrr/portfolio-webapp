@@ -16,17 +16,17 @@ const projects = [
     technologies: ['React.ts', 'Node.js', 'AWS', 'MUI', 'PostgreSQL'],
     imageSrc: '/images/projects/portfolio.png',
     imageAlt: 'Portfolio project screenshot',
-    githubUrl: 'https://github.com/intocablebrr',
+    githubUrl: 'https://github.com/IntocableBrr/portfolio-webapp',
     websiteUrl: 'https://jacobrosadev.com',
   },
   {
     id: 'portfolio',
     title: 'TTB Label Verification',
     description: 'An AI-powered application that streamlines alcohol beverage label verification. It extracts information from label images, compares it against submitted data and government warning requirements, and visually highlights discrepancies. Designed for ease of use, the application supports both individual and batch label verification.',
-    technologies: ['Python', 'FastAPI', 'OpenAI API', 'JavaScript', 'Render'],
+    technologies: ['Python', 'FastAPI', 'OpenAI API', 'Render'],
     imageSrc: '/images/projects/ttb-label-verification.png',
     imageAlt: 'TTB Label Verification project screenshot',
-    githubUrl: 'https://github.com/intocablebrr',
+    githubUrl: 'https://github.com/JacobRosaDev/jacob-rosa-ttb-label-verification',
     websiteUrl: 'https://ttb-label-verification-lwrd.onrender.com/',
   }
 ];

@@ -27,7 +27,7 @@ const AppProjectCard = ({
     <div className={styles.projectImageContainer}>
       <img className={styles.projectImage} src={imageSrc} alt={imageAlt} loading="eager" />
     </div>
-    <div className={styles.projectInformation} data-scroll-stack-overflow>
+    <div className={styles.projectInformation}>
       <div className={styles.titleRow}>
         <Typography className={styles.projectTitle} component="h3">
           {title}
@@ -60,15 +60,17 @@ const AppProjectCard = ({
           </div>
         )}
       </div>
-      <Typography className={styles.projectDescription} component="p">
-        {description}
-      </Typography>
-      <div className={styles.technologies}>
-        {technologies.map((technology) => (
-          <span className={styles.technologyPill} key={technology}>
-            <AppPill>{technology}</AppPill>
-          </span>
-        ))}
+      <div className={styles.projectContent} data-scroll-stack-overflow>
+        <Typography className={styles.projectDescription} component="p">
+          {description}
+        </Typography>
+        <div className={styles.technologies}>
+          {technologies.map((technology) => (
+            <span className={styles.technologyPill} key={technology}>
+              <AppPill>{technology}</AppPill>
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   </div>

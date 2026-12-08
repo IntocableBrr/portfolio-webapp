@@ -60,7 +60,7 @@ const ContactSection = () => {
               <LinkedInIcon />
             </IconButton>
             <IconButton
-              href="mailto:jacobjames1117@gmail.com"
+              href="mailto:jacobrosadev@gmail.com"
               aria-label="Send an email"
               className={styles.contactLink}
               disableRipple

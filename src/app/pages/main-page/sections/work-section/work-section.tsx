@@ -16,7 +16,7 @@ const projects = [
     technologies: ['React.ts', 'Node.js', 'AWS', 'MUI', 'PostgreSQL'],
     imageSrc: '/images/projects/portfolio.png',
     imageAlt: 'Portfolio project screenshot',
-    githubUrl: 'https://github.com/IntocableBrr/portfolio-webapp',
+    githubUrl: 'https://github.com/JacobRosaDev/portfolio-webapp',
     websiteUrl: 'https://jacobrosadev.com',
   },
   {
@@ -39,7 +39,7 @@ const WorkSection = ({ onNavigate }: WorkSectionProps) => (
       </Typography>
       <div className={styles.headerActions}>
         <IconButton
-          href="https://github.com/intocablebrr"
+          href="https://github.com/JacobRosaDev"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="GitHub profile"

@@ -1,0 +1,183 @@
+.contactSection {
+  --section-padding: clamp(1.25rem, 4dvh, 2.5rem);
+
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 2fr);
+  justify-items: center;
+  padding: var(--section-padding) clamp(1rem, 6.5vw, 6rem);
+  padding-block-end: calc(
+    var(--section-padding) + var(--contact-viewport-inset, 0px)
+  );
+}
+
+.contactCard {
+  display: grid;
+  grid-row: 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(1.5rem, 6vw, 5rem);
+  width: 100%;
+  max-width: 90rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 6vw, 5.25rem);
+}
+
+.intro .heading {
+  font-size: clamp(2rem, 3.3vw, 2.85rem);
+  font-weight: 500;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.intro .description {
+  max-width: 34ch;
+  margin-block-start: 1rem;
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  font-weight: 300;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.contactLinks {
+  display: flex;
+  gap: clamp(0.375rem, 1.75vw, 1.25rem);
+  margin-block-start: clamp(0.75rem, 3vw, 2rem);
+}
+
+.contactLinks .contactLink {
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  color: #fff;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  :global(.MuiSvgIcon-root) {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+  }
+}
+
+.contactForm {
+  display: grid;
+  min-width: 0;
+  gap: clamp(0.75rem, 1.25vw, 1rem);
+}
+
+.contactCard .feedbackAlert {
+  background: var(--alert-background);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--alert-accent);
+
+  &:global(.MuiAlert-standardSuccess) {
+    --alert-background: #111a14;
+    --alert-accent: #8bcd9b;
+  }
+
+  &:global(.MuiAlert-standardError) {
+    --alert-background: #241313;
+    --alert-accent: #ff9a9a;
+  }
+
+  :global(.MuiAlert-icon) {
+    color: var(--alert-accent);
+    opacity: 1;
+  }
+}
+
+.field {
+  --field-background: #0d0909;
+
+  :global(.MuiInputLabel-root),
+  :global(.MuiOutlinedInput-root) {
+    color: #fff;
+  }
+
+  :global(.MuiOutlinedInput-root) {
+    border-radius: 0.4rem;
+    background: var(--field-background);
+  }
+
+  :global(.MuiOutlinedInput-input:is(:autofill, :-webkit-autofill)) {
+    // The inset shadow covers the browser's autofill background.
+    box-shadow: inset 0 0 0 100px var(--field-background);
+
+    &:enabled {
+      -webkit-text-fill-color: #fff;
+      caret-color: #fff;
+    }
+  }
+
+  :global(.MuiOutlinedInput-notchedOutline),
+  :global(.MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline) {
+    border-color: #555050;
+  }
+
+  :global(.MuiInputLabel-root.Mui-focused) {
+    color: #fff;
+  }
+
+  :global(.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline) {
+    border-color: #fff;
+  }
+
+  :global(.MuiInputLabel-root.Mui-error),
+  :global(.MuiFormHelperText-root.Mui-error) {
+    color: #ff9a9a;
+  }
+
+  :global(.MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline) {
+    border-color: #ff9a9a;
+  }
+}
+
+.contactForm .sendButton {
+  justify-self: center;
+  min-height: 44px;
+  margin-block-start: 0.25rem;
+  padding: 0.5rem 2.25rem;
+  font-size: clamp(1rem, 1.55vw, 1.25rem);
+
+  &:focus-visible {
+    --button-border: #fff;
+  }
+}
+
+@media (max-width: 700px) {
+  .contactSection {
+    padding-inline: clamp(1rem, 5vw, 2rem);
+  }
+
+  .contactCard {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 29rem;
+    padding: clamp(1rem, 5vw, 1.5rem);
+  }
+
+  .intro {
+    text-align: center;
+  }
+
+  .intro .heading {
+    font-size: clamp(1.4rem, 6.2vw, 2rem);
+  }
+
+  .intro .description {
+    margin-block-start: 0.5rem;
+    margin-inline: auto;
+  }
+
+  .contactLinks {
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  .contactForm .sendButton {
+    padding-inline: 1.75rem;
+  }
+}

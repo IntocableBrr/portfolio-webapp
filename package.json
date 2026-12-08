@@ -4,9 +4,9 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "start": "nx serve",
-    "build": "nx build",
-    "test": "nx test"
+    "start": "nx serve portfolio-webapp",
+    "build": "nx build portfolio-webapp",
+    "test": "nx test portfolio-webapp"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

@@ -12,11 +12,23 @@ The frontend project remains named `portfolio-webapp` and lives in `apps/webapp`
 Its source, public assets, HTML entry point, and Vite, TypeScript, ESLint, and Nx
 project configuration are kept together there. Shared workspace configuration,
 dependencies, documentation, and prompt journals remain at the repository root.
-Future applications can be added alongside the frontend under `apps/`.
+The independent backend project, `portfolio-api`, lives in `apps/api` and keeps
+its own package.json, lockfile, TypeScript configuration, and node_modules.
+Dependencies are installed separately; the root is not an npm workspaces setup.
+
+From the repository root, install both dependency sets using their lockfiles:
+
+```sh
+npm ci
+npm --prefix apps/api ci
+```
+
+On Windows, use `npm.cmd` and `npx.cmd` if PowerShell blocks their `.ps1` launchers.
 
 Run `npm run start` from the repository root to serve the frontend at
 `http://localhost:4200`. Run `npm run build` to generate the production bundle in
-`dist/portfolio-webapp`. The existing npm commands and Nx project name are unchanged.
+`dist/portfolio-webapp`. The existing root npm command names are unchanged and
+explicitly select `portfolio-webapp`.
 
 To run the dev server for your app, use:
 
@@ -34,7 +46,39 @@ To see all available targets to run for a project, run:
 
 ```sh
 npx nx show project portfolio-webapp
+npx nx show project portfolio-api
+npx nx show projects
 ```
+
+Build and run the backend through Nx from the repository root:
+
+```sh
+npx nx build portfolio-api
+npx nx run portfolio-api:start
+npx nx run portfolio-api:dev
+```
+
+The API targets delegate to its existing npm scripts with `apps/api` as the working
+directory. The build produces `apps/api/dist`; `start` builds first and then runs
+`dist/server.js`. Development uses the existing `tsx src/server.ts` script, which
+does not enable automatic restart on file changes. API builds are uncached so
+they always use the independently installed backend dependencies.
+
+For standalone backend hosting, only the `apps/api` directory is needed; Nx and
+the root dependencies are not required:
+
+```sh
+cd apps/api
+npm ci
+npm run build
+npm run start
+# Or run directly from TypeScript during development:
+npm run dev
+```
+
+Keep the API's existing environment setup in its working directory. Starting or
+running the API in development uses that environment and can access its configured
+database. Project discovery and builds only compile code and do not start the API.
 
 These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
 

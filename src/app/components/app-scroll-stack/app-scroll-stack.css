@@ -15,7 +15,7 @@
   overflow-y: auto;
   overflow-x: visible;
   overflow-anchor: none;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   -webkit-transform: translateZ(0);
@@ -43,6 +43,10 @@
   @media (max-width: 220px) {
     max-height: 100%;
   }
+}
+
+.scroll-stack-scroller[data-contain-scroll] {
+  overscroll-behavior-y: contain;
 }
 
 .scroll-stack-inner {

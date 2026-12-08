@@ -28,7 +28,7 @@ const HeroSection = ({ onNavigate }: HeroSectionProps) => (
     </div>
     <div className={styles.heroContent}>
       <Typography component="h1" className={styles.heroHeading}>
-        Details matter. So does delivery.
+        Driven by detail, committed to delivery.
       </Typography>
       <Typography component="p" className={styles.heroDescription}>
         I ask the questions early, catch the details that are easy to miss, and build secure, maintainable software that makes life easier for the people using it.

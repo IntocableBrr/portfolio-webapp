@@ -4,7 +4,11 @@ import Lenis from 'lenis';
 import './app-scroll-stack.css';
 
 const wheelIdleMs = 180;
-const edgeScrollDistance = 24;
+
+const canScrollVertically = (element: HTMLElement, deltaY: number) =>
+  deltaY < 0
+    ? element.scrollTop > 0
+    : element.scrollTop < element.scrollHeight - element.clientHeight - 1;
 
 export interface AppScrollStackItemProps {
   itemClassName?: string;
@@ -29,7 +33,6 @@ export interface AppScrollStackProps {
   blurAmount?: number;
   useWindowScroll?: boolean;
   onStackComplete?: () => void;
-  onScrollPastEdge?: (edge: 'start' | 'end') => void;
 }
 
 const AppScrollStack: React.FC<AppScrollStackProps> = ({
@@ -45,8 +48,7 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
   rotationAmount = 0,
   blurAmount = 0,
   useWindowScroll = false,
-  onStackComplete,
-  onScrollPastEdge
+  onStackComplete
 }) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const stackCompletedRef = useRef(false);
@@ -55,31 +57,6 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
   const cardsRef = useRef<HTMLElement[]>([]);
   const lastTransformsRef = useRef(new Map<number, any>());
   const isUpdatingRef = useRef(false);
-  const onScrollPastEdgeRef = useRef(onScrollPastEdge);
-  const wheelHandoffUntil = useRef(-Infinity);
-  const hasEdgeHandoff = Boolean(onScrollPastEdge);
-
-  useLayoutEffect(() => {
-    onScrollPastEdgeRef.current = onScrollPastEdge;
-  }, [onScrollPastEdge]);
-
-  useLayoutEffect(() => {
-    if (!hasEdgeHandoff || useWindowScroll) return;
-
-    // Once the page moves beneath the pointer, momentum can target a different section.
-    const absorbWheelMomentum = (event: WheelEvent) => {
-      if (event.timeStamp >= wheelHandoffUntil.current || event.ctrlKey || !event.deltaY) return;
-      wheelHandoffUntil.current = event.timeStamp + wheelIdleMs;
-      event.preventDefault();
-      event.stopPropagation();
-    };
-
-    window.addEventListener('wheel', absorbWheelMomentum, { capture: true, passive: false });
-    return () => {
-      window.removeEventListener('wheel', absorbWheelMomentum, true);
-      wheelHandoffUntil.current = -Infinity;
-    };
-  }, [hasEdgeHandoff, useWindowScroll]);
 
   const calculateProgress = useCallback((scrollTop: number, start: number, end: number) => {
     if (scrollTop < start) return 0;
@@ -262,9 +239,9 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
       const scroller = scrollerRef.current;
       if (!scroller) return;
 
-      let edgeDistance = 0;
-      let lastEdgeInput = -Infinity;
-      let touchHandedOff = false;
+      let touchTarget: 'content' | 'stack' | 'page' | undefined;
+      let wheelScrolledLocally = false;
+      let lastWheelInput = -Infinity;
 
       const lenis = new Lenis({
         wrapper: scroller,
@@ -281,55 +258,46 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
         syncTouchLerp: 0.075,
         autoResize: false,
         virtualScroll: ({ event, deltaX, deltaY }) => {
-          const handOff = onScrollPastEdgeRef.current;
-
           if (event.type === 'touchstart') {
-            touchHandedOff = false;
-            edgeDistance = 0;
-          }
-
-          const isTouch = 'touches' in event;
-          if (isTouch && touchHandedOff) {
-            event.preventDefault();
-            return false;
-          }
-          if (event.ctrlKey || Math.abs(deltaX) >= Math.abs(deltaY)) return true;
-
-          // Short cards can scroll their information panel before advancing the stack.
-          const overflowPanel = event.target instanceof Element
-            ? event.target.closest<HTMLElement>('[data-scroll-stack-overflow]')
-            : null;
-          if (overflowPanel && (deltaY < 0
-            ? overflowPanel.scrollTop > 0
-            : overflowPanel.scrollTop < overflowPanel.scrollHeight - overflowPanel.clientHeight - 1
-          )) {
-            edgeDistance = 0;
-            return false;
-          }
-
-          if (!handOff) return true;
-          if (isTouch && (event.type !== 'touchmove' || event.touches.length !== 1)) return true;
-
-          const limit = scroller.scrollHeight - scroller.clientHeight;
-          const atEdge = deltaY < 0 ? scroller.scrollTop <= 1 : scroller.scrollTop >= limit - 1;
-          if (!atEdge || limit <= 1) {
-            edgeDistance = 0;
+            if ('touches' in event && event.touches.length > 1) {
+              touchTarget = 'page';
+              return false;
+            }
+            touchTarget = undefined;
+            scroller.removeAttribute('data-contain-scroll');
             return true;
           }
 
-          // Count only outward input received after the stack has reached its edge.
-          if (!isTouch && event.timeStamp - lastEdgeInput >= wheelIdleMs) edgeDistance = 0;
-          lastEdgeInput = event.timeStamp;
-          edgeDistance += Math.abs(deltaY);
-          if (edgeDistance < edgeScrollDistance) return true;
+          if (event.type === 'touchend') return touchTarget === 'stack';
+          if (event.ctrlKey || Math.abs(deltaX) >= Math.abs(deltaY)) return false;
 
-          edgeDistance = 0;
-          if (isTouch) touchHandedOff = true;
-          else wheelHandoffUntil.current = event.timeStamp + wheelIdleMs;
+          // A touch drag keeps its initial scroller through release and inertia.
+          if ('touches' in event) {
+            if (event.touches.length !== 1) return false;
+            if (touchTarget) return touchTarget === 'stack';
+          }
 
-          event.preventDefault();
-          handOff(deltaY < 0 ? 'start' : 'end');
-          return false;
+          const overflowPanel = event.target instanceof Element
+            ? event.target.closest<HTMLElement>('[data-scroll-stack-overflow]')
+            : null;
+          const contentCanScroll = overflowPanel !== null && canScrollVertically(overflowPanel, deltaY);
+          const stackCanScroll = canScrollVertically(scroller, deltaY);
+
+          if (event.type === 'touchmove') {
+            touchTarget = contentCanScroll ? 'content' : stackCanScroll ? 'stack' : 'page';
+            scroller.toggleAttribute('data-contain-scroll', touchTarget === 'content');
+            return touchTarget === 'stack';
+          }
+
+          // A wheel burst that scrolled locally cannot chain to the page at an edge.
+          if (event.timeStamp - lastWheelInput >= wheelIdleMs) wheelScrolledLocally = false;
+          lastWheelInput = event.timeStamp;
+          wheelScrolledLocally ||= contentCanScroll || stackCanScroll;
+          if (wheelScrolledLocally && !contentCanScroll && !stackCanScroll) {
+            event.preventDefault();
+          }
+          scroller.removeAttribute('data-contain-scroll');
+          return !contentCanScroll && stackCanScroll;
         }
       });
 
@@ -403,6 +371,7 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
 
     return () => {
       resizeObserver.disconnect();
+      scroller.removeAttribute('data-contain-scroll');
       window.removeEventListener('resize', updateCardTransforms);
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
@@ -434,6 +403,12 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
     <div
       className={`scroll-stack-scroller ${className}`.trim()}
       ref={scrollerRef}
+      onScrollEndCapture={({ currentTarget, target }) => {
+        if (target instanceof HTMLElement && target.hasAttribute('data-scroll-stack-overflow')) {
+          currentTarget.removeAttribute('data-contain-scroll');
+        }
+      }}
+      onTouchCancel={({ currentTarget }) => currentTarget.removeAttribute('data-contain-scroll')}
       style={itemDistance === undefined ? undefined : {
         '--scroll-stack-card-gap': `${itemDistance}px`,
       } as CSSProperties}

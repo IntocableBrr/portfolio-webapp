@@ -1,56 +1,68 @@
 # PortfolioWebapp
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+The Nx repository contains two independently managed applications.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+| Nx project         | Directory     | Standalone build output |
+| ------------------ | ------------- | ----------------------- |
+| `portfolio-webapp` | `apps/webapp` | `apps/webapp/dist`      |
+| `portfolio-api`    | `apps/api`    | `apps/api/dist`         |
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/tutorials/react-standalone-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+Each application owns its manifest, lockfile, dependencies, and configuration.
+The root package provides Nx orchestration and Prettier. Install each package
+from its own lockfile. On Windows, use `npm.cmd` and `npx.cmd` if PowerShell
+blocks their `.ps1` launchers.
 
-## Run tasks
+## Standalone applications
 
-The frontend project remains named `portfolio-webapp` and lives in `apps/webapp`.
-Its source, public assets, HTML entry point, and Vite, TypeScript, ESLint, and Nx
-project configuration are kept together there. Shared workspace configuration,
-dependencies, documentation, and prompt journals remain at the repository root.
-The independent backend project, `portfolio-api`, lives in `apps/api` and keeps
-its own package.json, lockfile, TypeScript configuration, and node_modules.
-Dependencies are installed separately; the root is not an npm workspaces setup.
-
-From the repository root, install both dependency sets using their lockfiles:
+Run these commands inside `apps/webapp` to install the frontend, build it, and
+start its development server at `http://localhost:4200`.
 
 ```sh
 npm ci
+npm run build
+npm start
+```
+
+Use `npm run preview` to serve the standalone production build locally.
+
+Run these commands inside `apps/api` to install, build, and run the backend.
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Use `npm run dev` to run the API directly from TypeScript. It uses the existing
+`tsx src/server.ts` script, without file watching. The API reads its existing
+environment configuration from its working directory and attempts a database
+connection at startup. Use a development database for local runtime checks.
+
+## Nx orchestration
+
+From the repository root, install the orchestrator and both app packages.
+
+```sh
+npm ci
+npm --prefix apps/webapp ci
 npm --prefix apps/api ci
-```
-
-On Windows, use `npm.cmd` and `npx.cmd` if PowerShell blocks their `.ps1` launchers.
-
-Run `npm run start` from the repository root to serve the frontend at
-`http://localhost:4200`. Run `npm run build` to generate the production bundle in
-`dist/portfolio-webapp`. The existing root npm command names are unchanged and
-explicitly select `portfolio-webapp`.
-
-To run the dev server for your app, use:
-
-```sh
-npx nx serve portfolio-webapp
-```
-
-To create a production bundle:
-
-```sh
-npx nx build portfolio-webapp
-```
-
-To see all available targets to run for a project, run:
-
-```sh
-npx nx show project portfolio-webapp
-npx nx show project portfolio-api
 npx nx show projects
 ```
 
-Build and run the backend through Nx from the repository root:
+The root npm commands select the frontend explicitly.
+
+```sh
+npm start
+npm run build
+npm test
+```
+
+Nx delegates frontend commands to the app's scripts and overrides the production
+output to `dist/portfolio-webapp`. Use `npx nx preview portfolio-webapp` to preview
+that build. Lint and type checking are available as `npx nx lint portfolio-webapp`
+and `npx nx typecheck portfolio-webapp`.
+
+Nx runs the backend scripts from `apps/api`. The start target builds the API first.
 
 ```sh
 npx nx build portfolio-api
@@ -58,98 +70,4 @@ npx nx run portfolio-api:start
 npx nx run portfolio-api:dev
 ```
 
-The API targets delegate to its existing npm scripts with `apps/api` as the working
-directory. The build produces `apps/api/dist`; `start` builds first and then runs
-`dist/server.js`. Development uses the existing `tsx src/server.ts` script, which
-does not enable automatic restart on file changes. API builds are uncached so
-they always use the independently installed backend dependencies.
-
-For standalone backend hosting, only the `apps/api` directory is needed; Nx and
-the root dependencies are not required:
-
-```sh
-cd apps/api
-npm ci
-npm run build
-npm run start
-# Or run directly from TypeScript during development:
-npm run dev
-```
-
-Keep the API's existing environment setup in its working directory. Starting or
-running the API in development uses that environment and can access its configured
-database. Project discovery and builds only compile code and do not start the API.
-
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
-
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Add new projects
-
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-Use the plugin's generator to create new projects.
-
-To generate a new application, use:
-
-```sh
-npx nx g @nx/react:app demo
-```
-
-To generate a new library, use:
-
-```sh
-npx nx g @nx/react:lib mylib
-```
-
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
-
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Set up CI!
-
-### Step 1
-
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
-```
-
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/getting-started/tutorials/react-standalone-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Project discovery and builds can run independently of the database.

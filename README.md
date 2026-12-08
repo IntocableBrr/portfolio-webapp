@@ -8,6 +8,16 @@
 
 ## Run tasks
 
+The frontend project remains named `portfolio-webapp` and lives in `apps/webapp`.
+Its source, public assets, HTML entry point, and Vite, TypeScript, ESLint, and Nx
+project configuration are kept together there. Shared workspace configuration,
+dependencies, documentation, and prompt journals remain at the repository root.
+Future applications can be added alongside the frontend under `apps/`.
+
+Run `npm run start` from the repository root to serve the frontend at
+`http://localhost:4200`. Run `npm run build` to generate the production bundle in
+`dist/portfolio-webapp`. The existing npm commands and Nx project name are unchanged.
+
 To run the dev server for your app, use:
 
 ```sh

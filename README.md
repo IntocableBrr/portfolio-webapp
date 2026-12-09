@@ -193,6 +193,17 @@ a random loopback port. It loads the development schema into that container
 and removes the container and its anonymous storage at the end of the run.
 The API test process receives its database settings from the suite.
 
+## Continuous integration
+
+GitHub Actions runs separate frontend and backend jobs on Ubuntu with Node.js
+22 for pull requests targeting and pushes to `develop`, `master`, and `main`.
+Each job installs from its app's lockfile with `npm ci` and caches npm
+downloads by that lockfile. The frontend runs TypeScript, ESLint, Vitest, and
+the production build. The backend runs the production TypeScript build as part
+of `npm test`, including the disposable PostgreSQL suite, then builds its
+Docker image. CI uses mocked frontend requests and a local test database.
+Amplify and App Runner continue to manage deployments.
+
 ## Nx orchestration
 
 From the repository root, install the orchestrator and both app packages.

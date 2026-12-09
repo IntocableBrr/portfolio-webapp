@@ -86,6 +86,74 @@ publish the matching container port when using a different port. Configure
 `DB_SSL_MODE` and any `DB_SSL_CA` according to the backend environment
 settings above.
 
+## Local development with Docker Compose
+
+Start Docker Desktop or a local Docker Engine with Compose v2. Run Compose
+commands from the repository root. Start PostgreSQL and build the API image
+using the existing Dockerfile under `apps/api`.
+
+```sh
+docker compose up --build --wait
+```
+
+The API is available at `http://localhost:5000` and waits for PostgreSQL to
+accept TCP connections. PostgreSQL is published at `127.0.0.1:5433` and the
+API uses the internal address `db:5432`. Both published ports bind to IPv4
+loopback. The stack uses fixed development credentials and creates the contact
+table on the first start with an empty database volume.
+
+Copy `apps/webapp/.env.example` to `apps/webapp/.env.local` if you do not
+already have a local file, and set `VITE_API_BASE_URL=http://localhost:5000`.
+Run Vite natively from `apps/webapp`.
+
+```sh
+npm ci
+npm start
+```
+
+### Run the API without a container
+
+From the repository root, stop the API container if it is running and start
+only PostgreSQL.
+
+```sh
+docker compose stop api
+docker compose up --wait db
+```
+
+Copy `apps/api/.env.example` to `apps/api/.env` if needed and use these local
+values. Run the native API in a shell with no inherited deployment settings,
+since shell environment variables take precedence over the file.
+
+```dotenv
+PORT=5000
+DB_HOST=127.0.0.1
+DB_PORT=5433
+DB_NAME=portfolio_dev
+DB_USER=portfolio_dev
+DB_PASSWORD=portfolio_dev_only
+DB_SSL_MODE=disable
+CORS_ALLOWED_ORIGINS=http://localhost:4200,http://127.0.0.1:4200
+```
+
+From `apps/api`, run `npm ci` and `npm run dev`. Stop the native API with
+Ctrl+C before switching back to the container on port 5000.
+
+### Shut down or reset the local database
+
+Run `docker compose down` from the repository root to remove the containers
+and keep the database volume. Stop any native API or Vite process with Ctrl+C.
+
+For a fresh database, the following commands delete the Compose project's
+database volume and all local contact messages. The next start creates the
+schema again from `apps/api/dev/init.sql`. To reset in database-only mode,
+use `docker compose up --wait db` for the final command.
+
+```sh
+docker compose down --volumes
+docker compose up --build --wait
+```
+
 ## Standalone applications
 
 Run these commands inside `apps/webapp` to install the frontend, build it, and

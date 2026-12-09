@@ -5,6 +5,13 @@ import './app-scroll-stack.css';
 
 const wheelIdleMs = 180;
 
+type CardTransform = {
+  translateY: number;
+  scale: number;
+  rotation: number;
+  blur: number;
+};
+
 const canScrollVertically = (element: HTMLElement, deltaY: number) =>
   deltaY < 0
     ? element.scrollTop > 0
@@ -15,7 +22,10 @@ export interface AppScrollStackItemProps {
   children: ReactNode;
 }
 
-export const AppScrollStackItem: React.FC<AppScrollStackItemProps> = ({ children, itemClassName = '' }) => (
+export const AppScrollStackItem: React.FC<AppScrollStackItemProps> = ({
+  children,
+  itemClassName = '',
+}) => (
   <div className={`scroll-stack-card ${itemClassName}`.trim()}>{children}</div>
 );
 
@@ -43,47 +53,54 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
   itemStackDistance,
   stackPosition,
   scaleEndPosition = '0%',
-  baseScale = .97,
+  baseScale = 0.97,
   scaleDuration = 0,
   rotationAmount = 0,
   blurAmount = 0,
   useWindowScroll = false,
-  onStackComplete
+  onStackComplete,
 }) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const stackCompletedRef = useRef(false);
   const animationFrameRef = useRef<number | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const cardsRef = useRef<HTMLElement[]>([]);
-  const lastTransformsRef = useRef(new Map<number, any>());
+  const lastTransformsRef = useRef(new Map<number, CardTransform>());
   const isUpdatingRef = useRef(false);
 
-  const calculateProgress = useCallback((scrollTop: number, start: number, end: number) => {
-    if (scrollTop < start) return 0;
-    if (scrollTop >= end) return 1;
-    return (scrollTop - start) / (end - start);
-  }, []);
+  const calculateProgress = useCallback(
+    (scrollTop: number, start: number, end: number) => {
+      if (scrollTop < start) return 0;
+      if (scrollTop >= end) return 1;
+      return (scrollTop - start) / (end - start);
+    },
+    [],
+  );
 
-  const parsePercentage = useCallback((value: string | number, containerHeight: number) => {
-    if (typeof value === 'string' && value.includes('%')) {
-      return (parseFloat(value) / 100) * containerHeight;
-    }
-    return parseFloat(value as string);
-  }, []);
+  const parsePercentage = useCallback(
+    (value: string | number, containerHeight: number) => {
+      if (typeof value === 'string' && value.includes('%')) {
+        return (parseFloat(value) / 100) * containerHeight;
+      }
+      return parseFloat(value as string);
+    },
+    [],
+  );
 
   const getScrollData = useCallback(() => {
     if (useWindowScroll) {
       return {
         scrollTop: window.scrollY,
         containerHeight: window.innerHeight,
-        scrollContainer: document.documentElement
+        scrollContainer: document.documentElement,
       };
     } else {
       const scroller = scrollerRef.current;
+      if (!scroller) return null;
       return {
-        scrollTop: scroller!.scrollTop,
-        containerHeight: scroller!.clientHeight,
-        scrollContainer: scroller!
+        scrollTop: scroller.scrollTop,
+        containerHeight: scroller.clientHeight,
+        scrollContainer: scroller,
       };
     }
   }, [useWindowScroll]);
@@ -97,7 +114,7 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
         return element.offsetTop;
       }
     },
-    [useWindowScroll]
+    [useWindowScroll],
   );
 
   const updateCardTransforms = useCallback(() => {
@@ -106,19 +123,31 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
 
     isUpdatingRef.current = true;
 
-    const { scrollTop, containerHeight, scrollContainer } = getScrollData();
+    const scrollData = getScrollData();
+    if (!scrollData) {
+      isUpdatingRef.current = false;
+      return;
+    }
+    const { scrollTop, containerHeight, scrollContainer } = scrollData;
     const stackStyles = getComputedStyle(scroller);
     const stackPositionPx = parsePercentage(
       stackPosition ?? stackStyles.getPropertyValue('--scroll-stack-position'),
-      containerHeight
+      containerHeight,
     );
-    const stackOffsetPx = itemStackDistance ?? parsePercentage(
-      stackStyles.getPropertyValue('--scroll-stack-spread'),
-      containerHeight
-    ) / Math.max(1, cardsRef.current.length - 1);
-    const scaleEndPositionPx = parsePercentage(scaleEndPosition, containerHeight);
+    const stackOffsetPx =
+      itemStackDistance ??
+      parsePercentage(
+        stackStyles.getPropertyValue('--scroll-stack-spread'),
+        containerHeight,
+      ) / Math.max(1, cardsRef.current.length - 1);
+    const scaleEndPositionPx = parsePercentage(
+      scaleEndPosition,
+      containerHeight,
+    );
 
-    const endElement = useWindowScroll ? scroller.querySelector<HTMLElement>('.scroll-stack-end') : null;
+    const endElement = useWindowScroll
+      ? scroller.querySelector<HTMLElement>('.scroll-stack-end')
+      : null;
     const pinEnd = endElement
       ? getElementOffset(endElement) - containerHeight / 2
       : scrollContainer.scrollHeight - containerHeight;
@@ -158,7 +187,7 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
         translateY: Math.round(translateY * 100) / 100,
         scale: Math.round(scale * 1000) / 1000,
         rotation: Math.round(rotation * 100) / 100,
-        blur: Math.round(blur * 100) / 100
+        blur: Math.round(blur * 100) / 100,
       };
 
       const lastTransform = lastTransformsRef.current.get(i);
@@ -171,7 +200,8 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
 
       if (hasChanged) {
         const transform = `translate3d(0, ${newTransform.translateY}px, 0) scale(${newTransform.scale}) rotate(${newTransform.rotation}deg)`;
-        const filter = newTransform.blur > 0 ? `blur(${newTransform.blur}px)` : '';
+        const filter =
+          newTransform.blur > 0 ? `blur(${newTransform.blur}px)` : '';
 
         card.style.transform = transform;
         card.style.filter = filter;
@@ -204,7 +234,7 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
     calculateProgress,
     parsePercentage,
     getScrollData,
-    getElementOffset
+    getElementOffset,
   ]);
 
   const handleScroll = useCallback(() => {
@@ -215,14 +245,14 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
     if (useWindowScroll) {
       const lenis = new Lenis({
         duration: 1.2,
-        easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
         touchMultiplier: 2,
         infinite: false,
         wheelMultiplier: 1,
         lerp: 0.1,
         syncTouch: true,
-        syncTouchLerp: 0.075
+        syncTouchLerp: 0.075,
       });
 
       lenis.on('scroll', handleScroll);
@@ -247,7 +277,7 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
         wrapper: scroller,
         content: scroller.querySelector('.scroll-stack-inner') as HTMLElement,
         duration: 1.2,
-        easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
         touchMultiplier: 2,
         infinite: false,
@@ -269,7 +299,8 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
           }
 
           if (event.type === 'touchend') return touchTarget === 'stack';
-          if (event.ctrlKey || Math.abs(deltaX) >= Math.abs(deltaY)) return false;
+          if (event.ctrlKey || Math.abs(deltaX) >= Math.abs(deltaY))
+            return false;
 
           // A touch drag keeps its initial scroller through release and inertia.
           if ('touches' in event) {
@@ -277,20 +308,33 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
             if (touchTarget) return touchTarget === 'stack';
           }
 
-          const overflowPanel = event.target instanceof Element
-            ? event.target.closest<HTMLElement>('[data-scroll-stack-overflow]')
-            : null;
-          const contentCanScroll = overflowPanel !== null && canScrollVertically(overflowPanel, deltaY);
+          const overflowPanel =
+            event.target instanceof Element
+              ? event.target.closest<HTMLElement>(
+                  '[data-scroll-stack-overflow]',
+                )
+              : null;
+          const contentCanScroll =
+            overflowPanel !== null &&
+            canScrollVertically(overflowPanel, deltaY);
           const stackCanScroll = canScrollVertically(scroller, deltaY);
 
           if (event.type === 'touchmove') {
-            touchTarget = contentCanScroll ? 'content' : stackCanScroll ? 'stack' : 'page';
-            scroller.toggleAttribute('data-contain-scroll', touchTarget === 'content');
+            touchTarget = contentCanScroll
+              ? 'content'
+              : stackCanScroll
+                ? 'stack'
+                : 'page';
+            scroller.toggleAttribute(
+              'data-contain-scroll',
+              touchTarget === 'content',
+            );
             return touchTarget === 'stack';
           }
 
           // A wheel burst that scrolled locally cannot chain to the page at an edge.
-          if (event.timeStamp - lastWheelInput >= wheelIdleMs) wheelScrolledLocally = false;
+          if (event.timeStamp - lastWheelInput >= wheelIdleMs)
+            wheelScrolledLocally = false;
           lastWheelInput = event.timeStamp;
           wheelScrolledLocally ||= contentCanScroll || stackCanScroll;
           if (wheelScrolledLocally && !contentCanScroll && !stackCanScroll) {
@@ -298,7 +342,7 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
           }
           scroller.removeAttribute('data-contain-scroll');
           return !contentCanScroll && stackCanScroll;
-        }
+        },
       });
 
       lenis.on('scroll', handleScroll);
@@ -321,7 +365,7 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
     const cards = Array.from(
       useWindowScroll
         ? document.querySelectorAll('.scroll-stack-card')
-        : scroller.querySelectorAll('.scroll-stack-card')
+        : scroller.querySelectorAll('.scroll-stack-card'),
     ) as HTMLElement[];
 
     cardsRef.current = cards;
@@ -396,7 +440,7 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
     useWindowScroll,
     onStackComplete,
     setupLenis,
-    updateCardTransforms
+    updateCardTransforms,
   ]);
 
   return (
@@ -404,14 +448,23 @@ const AppScrollStack: React.FC<AppScrollStackProps> = ({
       className={`scroll-stack-scroller ${className}`.trim()}
       ref={scrollerRef}
       onScrollEndCapture={({ currentTarget, target }) => {
-        if (target instanceof HTMLElement && target.hasAttribute('data-scroll-stack-overflow')) {
+        if (
+          target instanceof HTMLElement &&
+          target.hasAttribute('data-scroll-stack-overflow')
+        ) {
           currentTarget.removeAttribute('data-contain-scroll');
         }
       }}
-      onTouchCancel={({ currentTarget }) => currentTarget.removeAttribute('data-contain-scroll')}
-      style={itemDistance === undefined ? undefined : {
-        '--scroll-stack-card-gap': `${itemDistance}px`,
-      } as CSSProperties}
+      onTouchCancel={({ currentTarget }) =>
+        currentTarget.removeAttribute('data-contain-scroll')
+      }
+      style={
+        itemDistance === undefined
+          ? undefined
+          : ({
+              '--scroll-stack-card-gap': `${itemDistance}px`,
+            } as CSSProperties)
+      }
     >
       <div className="scroll-stack-inner">
         {children}

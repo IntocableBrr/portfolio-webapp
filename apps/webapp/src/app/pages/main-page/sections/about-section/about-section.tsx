@@ -27,12 +27,7 @@ const AboutSection = () => (
           </div>
         </div>
       </div>
-      <div
-        className={styles.bio}
-        role="region"
-        aria-label="Biography"
-        tabIndex={0}
-      >
+      <div className={styles.bio} role="region" aria-label="Biography">
         <Typography>
           I’m a Full-Stack Software Engineer with over 3 years of experience
           building enterprise applications. I believe great engineering is about

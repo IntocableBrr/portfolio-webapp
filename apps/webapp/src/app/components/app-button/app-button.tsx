@@ -2,8 +2,11 @@ import Button, { type ButtonProps } from '@mui/material/Button';
 import type { AnchorHTMLAttributes } from 'react';
 import styles from './app-button.module.scss';
 
-export type AppButtonProps = Omit<ButtonProps, 'variant'> &
-  Pick<AnchorHTMLAttributes<HTMLAnchorElement>, 'download'> & {
+export type AppButtonProps = Omit<
+  ButtonProps,
+  'variant' | 'target' | 'download'
+> &
+  Pick<AnchorHTMLAttributes<HTMLAnchorElement>, 'download' | 'target'> & {
     variant: 'navigation' | 'primary' | 'secondary';
   };
 

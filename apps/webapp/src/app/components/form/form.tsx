@@ -1,16 +1,24 @@
 import { FC, useState } from 'react';
-import { Alert, Avatar, Box, Button, IconButton, TextField, Typography } from '@mui/material';
+import {
+  Alert,
+  Avatar,
+  Box,
+  Button,
+  IconButton,
+  TextField,
+  Typography,
+} from '@mui/material';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import MarkunreadIcon from '@mui/icons-material/Markunread';
-import DownloadIcon  from '@mui/icons-material/Download';
+import DownloadIcon from '@mui/icons-material/Download';
 
 type FormProps = {
   title?: string;
   subtitle?: string;
 };
 
-const Form: FC<FormProps> = ({ title, subtitle }) => {
+const Form: FC<FormProps> = () => {
   const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
   const [message, setMessage] = useState('');
@@ -53,7 +61,7 @@ const Form: FC<FormProps> = ({ title, subtitle }) => {
             email,
             message,
           }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -68,7 +76,7 @@ const Form: FC<FormProps> = ({ title, subtitle }) => {
       setEmailTouched(false);
       setMessage('');
       setMessageTouched(false);
-    } catch (err) {
+    } catch {
       setError('Something went wrong');
     } finally {
       setLoading(false);
@@ -93,55 +101,64 @@ const Form: FC<FormProps> = ({ title, subtitle }) => {
       <Avatar
         alt="Jacob Rosa"
         src="jacob-avatar.jpg"
-        sx={{ 
-          width: 250, 
-          height: 250, 
-          mt: '20px' 
+        sx={{
+          width: 250,
+          height: 250,
+          mt: '20px',
         }}
       />
       <Box
         sx={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-around',
-            mt: '20px',
-            width: 250,
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-around',
+          mt: '20px',
+          width: 250,
         }}
       >
         <IconButton
-            component="a"
-            href="https://www.linkedin.com/in/jacobrosadev/"
-            target="_blank"
-            rel="noopener noreferrer"
+          component="a"
+          href="https://www.linkedin.com/in/jacobrosadev/"
+          target="_blank"
+          rel="noopener noreferrer"
         >
-            <LinkedInIcon sx={{ color: 'green'}} />
-        </IconButton>
-        <IconButton 
-            component="a"
-            href="https://github.com/intocablebrr"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            <GitHubIcon sx={{ color: 'green'}} />
+          <LinkedInIcon sx={{ color: 'green' }} />
         </IconButton>
         <IconButton
           component="a"
-          href="mailto:jacobrosadev@gmail.com"
+          href="https://github.com/intocablebrr"
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          <MarkunreadIcon sx={{ color: 'green'}} />
+          <GitHubIcon sx={{ color: 'green' }} />
         </IconButton>
-        <IconButton
-          component="a"
-          href="/jacob-rosa_Resume.pdf"
-          download
-        >
-          <DownloadIcon  sx={{ color: 'green'}} />
+        <IconButton component="a" href="mailto:jacobrosadev@gmail.com">
+          <MarkunreadIcon sx={{ color: 'green' }} />
+        </IconButton>
+        <IconButton component="a" href="/jacob-rosa_Resume.pdf" download>
+          <DownloadIcon sx={{ color: 'green' }} />
         </IconButton>
       </Box>
-      {success && <Alert onClose={() => setSuccess('')} severity="success" sx={{ mt: '20px' }}>{success}</Alert>}
-      {error && <Alert onClose={() => setError('')} severity="error" sx={{ mt: '20px' }}>{error}</Alert>}
-      {!success && !error &&
+      {success && (
+        <Alert
+          onClose={() => setSuccess('')}
+          severity="success"
+          sx={{ mt: '20px' }}
+        >
+          {success}
+        </Alert>
+      )}
+      {error && (
+        <Alert
+          onClose={() => setError('')}
+          severity="error"
+          sx={{ mt: '20px' }}
+        >
+          {error}
+        </Alert>
+      )}
+      {!success && !error && (
         <>
           <TextField
             disabled={isLoading}
@@ -170,7 +187,9 @@ const Form: FC<FormProps> = ({ title, subtitle }) => {
             disabled={isLoading}
             error={showErrorMessage}
             fullWidth
-            helperText={showErrorMessage ? 'Message must be at least 10 characters' : ''}
+            helperText={
+              showErrorMessage ? 'Message must be at least 10 characters' : ''
+            }
             label="Message"
             multiline
             onBlur={() => setMessageTouched(true)}
@@ -189,7 +208,7 @@ const Form: FC<FormProps> = ({ title, subtitle }) => {
             Send
           </Button>
         </>
-      }
+      )}
     </Box>
   );
 };

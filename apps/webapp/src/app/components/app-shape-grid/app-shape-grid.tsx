@@ -66,10 +66,8 @@ const AppShapeGrid = ({
 
     const getHexLayout = () => {
       const rowShift = Math.floor(gridOffset.current.y / hexVert);
-      const offsetX =
-        ((gridOffset.current.x % hexHoriz) + hexHoriz) % hexHoriz;
-      const offsetY =
-        ((gridOffset.current.y % hexVert) + hexVert) % hexVert;
+      const offsetX = ((gridOffset.current.x % hexHoriz) + hexHoriz) % hexHoriz;
+      const offsetY = ((gridOffset.current.y % hexVert) + hexVert) % hexVert;
 
       return {
         offsetY,
@@ -110,7 +108,7 @@ const AppShapeGrid = ({
       cx: number,
       cy: number,
       size: number,
-      flip: boolean
+      flip: boolean,
     ) => {
       ctx.beginPath();
 
@@ -142,8 +140,7 @@ const AppShapeGrid = ({
           if (!targets.has(key)) {
             targets.set(
               key,
-              (trailCells.current.length - i) /
-                (trailCells.current.length + 1)
+              (trailCells.current.length - i) / (trailCells.current.length + 1),
             );
           }
         }
@@ -193,7 +190,7 @@ const AppShapeGrid = ({
                 cx - roseSize / 2,
                 cy - roseSize / 2,
                 roseSize,
-                roseSize
+                roseSize,
               );
               ctx.globalAlpha = 1;
             }
@@ -219,7 +216,7 @@ const AppShapeGrid = ({
             const cx = col * halfW + offsetX;
             const cy = row * squareSize + squareSize / 2 + offsetY;
             const flip =
-              ((col + colShift + row + rowShift) % 2 + 2) % 2 !== 0;
+              (((col + colShift + row + rowShift) % 2) + 2) % 2 !== 0;
 
             const cellKey = `${col},${row}`;
             const alpha = cellOpacities.current.get(cellKey);
@@ -303,7 +300,7 @@ const AppShapeGrid = ({
         0,
         canvas.width / 2,
         canvas.height / 2,
-        Math.sqrt(canvas.width ** 2 + canvas.height ** 2) / 2
+        Math.sqrt(canvas.width ** 2 + canvas.height ** 2) / 2,
       );
 
       gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
@@ -387,7 +384,7 @@ const AppShapeGrid = ({
         const first = nearestInRow(firstRow);
         const second = nearestInRow(firstRow + 1);
         updateHoveredCell(
-          first.distance <= second.distance ? first.cell : second.cell
+          first.distance <= second.distance ? first.cell : second.cell,
         );
       } else if (isTri) {
         const halfW = squareSize / 2;
@@ -471,7 +468,11 @@ const AppShapeGrid = ({
 
   return (
     <>
-      <canvas ref={canvasRef} className={`shapegrid-canvas ${className}`} />
+      <canvas
+        ref={canvasRef}
+        className={`shapegrid-canvas ${className}`}
+        aria-hidden="true"
+      />
       {shape === 'hexagon' && (
         <div hidden>
           <RoseLogo ref={roseLogoRef} width={64} height={64} />

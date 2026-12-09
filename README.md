@@ -12,6 +12,20 @@ The root package provides Nx orchestration and Prettier. Install each package
 from its own lockfile. On Windows, use `npm.cmd` and `npx.cmd` if PowerShell
 blocks their `.ps1` launchers.
 
+## Frontend environment
+
+Copy `apps/webapp/.env.example` to `apps/webapp/.env.local` to use the local API
+at `http://localhost:5000`. Set `VITE_API_BASE_URL` to the API's absolute HTTP or
+HTTPS base URL. The frontend appends `/api/contact`, so leave that route out of
+the value. An optional base path and trailing slash are supported.
+
+For a deployed frontend, set the variable in the frontend build environment.
+Vite reads the same app directory for standalone and Nx builds. Restart the dev
+server or rebuild after changing the value. Vite includes this URL in the public
+frontend bundle, so use a URL without credentials. If the URL is missing or
+invalid, the site loads normally and the contact form shows its existing error
+message on submission.
+
 ## Standalone applications
 
 Run these commands inside `apps/webapp` to install the frontend, build it, and

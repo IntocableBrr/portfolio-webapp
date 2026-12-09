@@ -3,8 +3,21 @@ import { useState, type SubmitEvent } from 'react';
 import { AppButton } from '../../../../components';
 import styles from './contact-section.module.scss';
 
-const contactEndpoint =
-  'https://cypv2sgp8z.us-east-2.awsapprunner.com/api/contact';
+function getContactEndpoint(baseUrl: string | undefined) {
+  const value = baseUrl?.trim();
+  if (!value || !/^https?:\/\//i.test(value)) return null;
+
+  try {
+    const url = new URL(value);
+    if (url.username || url.password || url.search || url.hash) return null;
+
+    return `${url.origin}${url.pathname.replace(/\/+$/, '')}/api/contact`;
+  } catch {
+    return null;
+  }
+}
+
+const contactEndpoint = getContactEndpoint(import.meta.env.VITE_API_BASE_URL);
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const ContactForm = () => {
@@ -26,6 +39,11 @@ const ContactForm = () => {
     setEmailTouched(true);
     setMessageTouched(true);
     if (isLoading || !isValidEmail || !isValidMessage) return;
+
+    if (!contactEndpoint) {
+      setFeedback('error');
+      return;
+    }
 
     setLoading(true);
 

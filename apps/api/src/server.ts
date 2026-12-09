@@ -1,23 +1,31 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
+import { config } from './config';
 import { pool } from './db';
 
-dotenv.config();
-
 const app = express();
-const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+app.use((_req, res, next) => {
+  res.vary('Origin');
+  next();
+});
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      callback(null, origin !== undefined && config.allowedOrigins.has(origin));
+    },
+  })
+);
 app.use(express.json());
 
 pool.connect()
   .then((client) => {
-    console.log('Connected to AWS PostgreSQL');
+    console.log('Connected to PostgreSQL');
     client.release();
   })
   .catch((err) => {
-    console.error('AWS connection error:', err);
+    console.error('PostgreSQL connection failed:', err);
   });
 
 const isValidEmail = (email: string): boolean => {
@@ -148,6 +156,6 @@ app.post('/api/contact', async (req: Request, res: Response) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+app.listen(config.port, () => {
+  console.log(`Portfolio API listening on port ${config.port}`);
 });

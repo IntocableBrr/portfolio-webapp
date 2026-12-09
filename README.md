@@ -26,6 +26,36 @@ frontend bundle, so use a URL without credentials. If the URL is missing or
 invalid, the site loads normally and the contact form shows its existing error
 message on submission.
 
+## Backend environment
+
+Copy `apps/api/.env.example` to `apps/api/.env` and fill in your local
+PostgreSQL credentials. The API loads `.env` from its working directory at
+startup. Hosting environment variables take precedence over the file.
+
+| Variable               | Value                                                                                                                                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | API listen port. Defaults to `5000`.                                                                                                                                                      |
+| `DB_HOST`              | Required PostgreSQL hostname. Use the hostname on the certificate with `verify-full`.                                                                                                     |
+| `DB_PORT`              | PostgreSQL port. Defaults to `5432`.                                                                                                                                                      |
+| `DB_NAME`              | Required database name.                                                                                                                                                                   |
+| `DB_USER`              | Required database user.                                                                                                                                                                   |
+| `DB_PASSWORD`          | Required database password.                                                                                                                                                               |
+| `DB_SSL_MODE`          | `verify-full` (default) verifies the certificate chain and hostname. `require` encrypts the connection and skips certificate verification. `disable` allows local PostgreSQL without TLS. |
+| `DB_SSL_CA`            | Optional PEM CA certificate or bundle for `verify-full`. Accepts real newlines or literal `\n` separators. When unset, Node.js uses its default trusted CAs.                              |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated HTTP(S) frontend origins, including any non-default ports. An empty list grants no cross-origin browser access.                                                           |
+
+The example allows the Vite development server at `http://localhost:4200`.
+For a deployment, set `CORS_ALLOWED_ORIGINS` to the deployed frontend
+origins, for example `https://jacobrosadev.com`. Enter origins without paths,
+query strings, or wildcards. Requests without an `Origin` header, such as
+health checks, continue to work.
+
+For the existing AWS deployment, retain the `DB_*` connection settings and
+the hosting service's `PORT`. For verified TLS, set `DB_SSL_CA` to your
+database provider's CA bundle when its CA is outside Node.js's default trust
+store. Use `DB_SSL_MODE=require` if you need to preserve the previous
+encrypted connection behavior while configuring certificate trust.
+
 ## Standalone applications
 
 Run these commands inside `apps/webapp` to install the frontend, build it, and
@@ -48,9 +78,9 @@ npm start
 ```
 
 Use `npm run dev` to run the API directly from TypeScript. It uses the existing
-`tsx src/server.ts` script, without file watching. The API reads its existing
-environment configuration from its working directory and attempts a database
-connection at startup. Use a development database for local runtime checks.
+`tsx src/server.ts` script, without file watching. The API validates its
+configuration and attempts a database connection at startup. Use a development
+database for local runtime checks.
 
 ## Nx orchestration
 

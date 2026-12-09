@@ -56,6 +56,36 @@ database provider's CA bundle when its CA is outside Node.js's default trust
 store. Use `DB_SSL_MODE=require` if you need to preserve the previous
 encrypted connection behavior while configuring certificate trust.
 
+## Backend Docker image
+
+Build the API image with `apps/api` as the build context. The Dockerfile uses
+Node.js 22, installs dependencies with `npm ci`, compiles TypeScript in a
+separate stage, and runs the compiled API as the unprivileged `node` user.
+
+```sh
+docker build -t portfolio-api ./apps/api
+```
+
+Provide database settings and allowed origins when starting the container.
+The image contains no environment file or credentials.
+
+```sh
+docker run --rm -p 5000:5000 \
+  -e DB_HOST=host.docker.internal \
+  -e DB_PORT=5432 \
+  -e DB_NAME=portfolio_dev \
+  -e DB_USER=portfolio_dev \
+  -e DB_PASSWORD=replace-with-local-password \
+  -e DB_SSL_MODE=disable \
+  -e CORS_ALLOWED_ORIGINS=http://localhost:4200 \
+  portfolio-api
+```
+
+The container listens on `PORT=5000` by default. Set `PORT` at runtime and
+publish the matching container port when using a different port. Configure
+`DB_SSL_MODE` and any `DB_SSL_CA` according to the backend environment
+settings above.
+
 ## Standalone applications
 
 Run these commands inside `apps/webapp` to install the frontend, build it, and

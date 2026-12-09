@@ -1,0 +1,50 @@
+{
+  "name": "portfolio-webapp",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "includedScripts": [],
+  "sourceRoot": "apps/webapp/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "build": {
+      "cache": false,
+      "outputs": ["{workspaceRoot}/dist/portfolio-webapp"],
+      "options": { "cwd": "apps/webapp" },
+      "command": "npm run build -- --outDir ../../dist/portfolio-webapp"
+    },
+    "serve": {
+      "continuous": true,
+      "options": { "cwd": "apps/webapp" },
+      "command": "npm run start"
+    },
+    "dev": {
+      "continuous": true,
+      "options": { "cwd": "apps/webapp" },
+      "command": "npm run start"
+    },
+    "test": {
+      "options": { "cwd": "apps/webapp" },
+      "command": "npm run test"
+    },
+    "lint": {
+      "options": { "cwd": "apps/webapp" },
+      "command": "npm run lint"
+    },
+    "typecheck": {
+      "options": { "cwd": "apps/webapp" },
+      "command": "npm run typecheck"
+    },
+    "preview": {
+      "continuous": true,
+      "dependsOn": ["build"],
+      "options": { "cwd": "apps/webapp" },
+      "command": "npm run preview -- --outDir ../../dist/portfolio-webapp"
+    },
+    "serve-static": {
+      "continuous": true,
+      "dependsOn": ["build"],
+      "options": { "cwd": "apps/webapp" },
+      "command": "npm run preview -- --outDir ../../dist/portfolio-webapp"
+    }
+  }
+}

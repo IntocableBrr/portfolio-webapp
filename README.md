@@ -180,6 +180,19 @@ Use `npm run dev` to run the API directly from TypeScript. It uses the existing
 configuration and attempts a database connection at startup. Use a development
 database for local runtime checks.
 
+## Automated tests
+
+Run `npm test` from either application directory after installing its dependencies.
+From the repository root, run `npx nx run-many -t test` to test both apps.
+The frontend uses Vitest and mocks network requests.
+
+The API suite requires a running local Docker engine with Linux containers
+and the `docker` CLI on PATH. The first run may pull `postgres:16-bookworm`.
+Each run uses a disposable PostgreSQL container with generated credentials and
+a random loopback port. It loads the development schema into that container
+and removes the container and its anonymous storage at the end of the run.
+The API test process receives its database settings from the suite.
+
 ## Nx orchestration
 
 From the repository root, install the orchestrator and both app packages.

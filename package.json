@@ -1,12 +1,18 @@
 {
-  "name": "@portfolio-webapp/source",
+  "name": "@portfolio/source",
   "version": "2.0.0",
   "private": true,
   "license": "MIT",
   "scripts": {
     "start": "nx serve portfolio-webapp",
-    "build": "nx build portfolio-webapp",
-    "test": "nx test portfolio-webapp"
+    "start:webapp": "nx serve portfolio-webapp",
+    "start:api": "nx dev portfolio-api",
+    "build": "nx run-many -t build",
+    "build:webapp": "nx build portfolio-webapp",
+    "build:api": "nx build portfolio-api",
+    "test": "nx run-many -t test",
+    "test:webapp": "nx test portfolio-webapp",
+    "test:api": "nx test portfolio-api"
   },
   "devDependencies": {
     "nx": "22.6.1",

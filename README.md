@@ -183,8 +183,9 @@ database for local runtime checks.
 ## Automated tests
 
 Run `npm test` from either application directory after installing its dependencies.
-From the repository root, run `npx nx run-many -t test` to test both apps.
-The frontend uses Vitest and mocks network requests.
+From the repository root, `npm test` runs tests for both apps; use
+`npm run test:webapp` or `npm run test:api` to run one app. The frontend uses
+Vitest and mocks network requests.
 
 The API suite requires a running local Docker engine with Linux containers
 and the `docker` CLI on PATH. The first run may pull `postgres:16-bookworm`.
@@ -215,20 +216,40 @@ npm --prefix apps/api ci
 npx nx show projects
 ```
 
-The root npm commands select the frontend explicitly.
+The root npm commands support both applications. The default start command
+starts the frontend; use the named commands to select an application or task.
 
 ```sh
 npm start
+npm run start:webapp
+npm run start:api
 npm run build
+npm run build:webapp
+npm run build:api
 npm test
+npm run test:webapp
+npm run test:api
 ```
 
-Nx delegates frontend commands to the app's scripts and overrides the production
-output to `dist/portfolio-webapp`. Use `npx nx preview portfolio-webapp` to preview
-that build. Lint and type checking are available as `npx nx lint portfolio-webapp`
+The combined build and test commands run the matching target for both projects.
+The named build and test commands run only the selected project. Nx delegates
+frontend commands to the app's scripts and overrides the production output to
+`dist/portfolio-webapp`. Use `npx nx preview portfolio-webapp` to preview that
+build. Lint and type checking are available as `npx nx lint portfolio-webapp`
 and `npx nx typecheck portfolio-webapp`.
 
-Nx runs the backend scripts from `apps/api`. The start target builds the API first.
+`npm run start:api` starts the API through its Nx `dev` target. The API requires
+its environment variables and a reachable PostgreSQL database. Copy
+`apps/api/.env.example` to `apps/api/.env`, then set the connection values for
+your database. For local PostgreSQL through Compose, start the database with
+`docker compose up --wait db` and use the local values documented under
+[Run the API without a container](#run-the-api-without-a-container). The API
+test target also requires Docker with Linux containers because it starts a
+disposable PostgreSQL container. See [Backend environment](#backend-environment)
+for the required settings.
+
+Nx runs the backend scripts from `apps/api`. The production start target builds
+the API first.
 
 ```sh
 npx nx build portfolio-api

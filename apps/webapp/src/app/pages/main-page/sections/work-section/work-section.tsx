@@ -16,7 +16,7 @@ const projects = [
     technologies: ['React.ts', 'Node.js', 'AWS', 'MUI', 'PostgreSQL'],
     imageSrc: '/images/projects/portfolio.png',
     imageAlt: 'Portfolio project screenshot',
-    githubUrl: 'https://github.com/JacobRosaDev/portfolio-webapp',
+    githubUrl: 'https://github.com/JacobRosaDev/portfolio',
     websiteUrl: 'https://jacobrosadev.com',
   },
   {
